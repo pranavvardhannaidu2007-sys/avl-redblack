@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AVL vs Red-Black Tree Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>AVL vs Red-Black Tree Lab</h1>
+  <p class="sub" style="max-width:700px">Type your values, and both self-balancing trees sort them at once. The lab counts the real work each tree does and tells you which one handles <b>your</b> values better.</p>
+</header>
+
+<section>
+  <h2>1. Playground</h2>
+  <div class="card">
+    <div class="row">
+      <input type="text" id="keys" aria-label="Keys" placeholder="Whole numbers, e.g. 10 20 30 40 50" value="10 20 30 40 50 60 70">
+      <select id="mode" aria-label="Insert mode">
+        <option value="replace">New tree (replace old numbers)</option>
+        <option value="add">Add to current tree</option>
+      </select>
+      <button id="ins">Insert</button>
+      <button class="del" id="del">Delete</button>
+    </div>
+    <div class="row">
+      <input type="number" id="sk" placeholder="Search key">
+      <button class="alt" id="srch">Search</button>
+      <input type="number" id="rc" value="10" min="1" max="50" aria-label="Random count">
+      <button class="alt" id="rnd">Random keys</button>
+      <button class="alt" id="rst">Clear all</button>
+    </div>
+    <div class="row chips"><span>Try a pattern of 15 values:</span><button class="alt" data-p="asc">Sorted ↑</button><button class="alt" data-p="desc">Reverse ↓</button><button class="alt" data-p="rand">Random</button><button class="alt" data-p="zig">Zigzag</button></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="grid">
+    <div class="card tree"><h3>AVL Tree <span style="font-weight:400;font-size:12px;color:var(--mute)">balance factor under each node</span></h3><div class="stats" id="avlS"></div><div class="canvas" id="avlC"></div><div class="list" id="avlL"></div></div>
+    <div class="card tree"><h3>Red-Black Tree <span style="font-weight:400;font-size:12px;color:var(--mute)">red and black nodes</span></h3><div class="stats" id="rbS"></div><div class="canvas" id="rbC"></div><div class="list" id="rbL"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="sortCard"><h3 style="margin:0 0 4px;font-size:19px">Which tree sorts your values better?</h3><p class="sub" style="font-size:13px">Your values are inserted one by one into fresh trees, then read back in order. The in-order walk is the sorted list, so the cost of sorting is the cost of building the tree.</p><div id="sortC"></div></div>
+  <div class="card" style="margin-top:14px" id="cplxCard"><h3 style="margin:0 0 4px;font-size:19px">Time complexity of sorting by tree insertion</h3><p class="sub" style="font-size:13px">n = number of values. Sorting = insert all n values, then walk the tree in order.</p>
+  <div class="scroll"><table><tr><th>Operation</th><th>AVL tree</th><th>Red-Black tree</th><th>Better</th></tr>
+  <tr><td>Search (best / average / worst)</td><td>O(1) / O(log n) / O(log n)</td><td>O(1) / O(log n) / O(log n)</td><td><span class="tag a">AVL</span> shorter tree, fewer steps</td></tr>
+  <tr><td>Insert (best / average / worst)</td><td>O(log n) for all</td><td>O(log n) for all</td><td><span class="tag t">Tie</span> (Red-Black does less fixing)</td></tr>
+  <tr><td>Delete (best / average / worst)</td><td>O(log n) for all</td><td>O(log n) for all</td><td><span class="tag r">Red-Black</span></td></tr>
+  <tr><td>Rotations per insert</td><td>at most 2</td><td>at most 2</td><td><span class="tag t">Tie</span></td></tr>
+  <tr><td>Rotations per delete</td><td>up to O(log n)</td><td>at most 3</td><td><span class="tag r">Red-Black</span></td></tr>
+  <tr><td>Maximum height</td><td>about 1.44 log₂ n</td><td>at most 2 log₂ n</td><td><span class="tag a">AVL</span></td></tr>
+  <tr><td>Build the tree (n inserts)</td><td>O(n log n)</td><td>O(n log n)</td><td><span class="tag t">Tie</span></td></tr>
+  <tr><td>In-order walk (read sorted list)</td><td>O(n)</td><td>O(n)</td><td><span class="tag t">Tie</span></td></tr>
+  <tr><td><b>Whole sort (best / average / worst)</b></td><td><b>O(n log n) for all</b></td><td><b>O(n log n) for all</b></td><td><span class="tag t">Tie</span> in Big-O</td></tr>
+  <tr><td>Space</td><td>O(n) plus a height or balance value per node</td><td>O(n) plus 1 colour bit per node</td><td><span class="tag r">Red-Black</span> slightly</td></tr>
+  <tr><td>Plain (unbalanced) BST, sorted input</td><td colspan="2">O(n²), because it degrades into a chain. Both trees prevent this.</td><td></td></tr></table></div>
+  <div id="cplxD"></div></div>
+  <div class="grid">
+    <div class="card scroll"><h3 style="margin:0 0 8px;font-size:17px">Side-by-side comparison</h3><div id="cmp"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px;font-size:17px">Operation log</h3><ol class="log" id="log" reversed></ol></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:17px">Saved trees (memory)</h3><p class="sub" style="font-size:13px">Old trees are saved automatically and kept in this browser, so they are still here after a refresh.</p><div id="saved"></div></div>
+  <div style="display:none">
+  </div>
+</section>
+
+<section>
+  <h2>2. Benchmark</h2>
+  <p class="sub">Insert n keys, then search n random keys, in both trees.</p>
+  <div class="card">
+    <div class="row">
+      <label>n <input type="number" id="n" value="100000" min="1000" max="300000" step="1000"></label>
+      <select id="kind" aria-label="Data type"><option value="random">Random data</option><option value="sorted">Sorted data</option></select>
+      <button id="run">Run benchmark</button>
+    </div>
+    <div id="res" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Which one should you use?</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>Feature</th><th>AVL tree</th><th>Red-Black tree</th></tr>
+      <tr><td>Balance rule</td><td>Subtree heights differ by at most 1</td><td>Colour rules, equal black height</td></tr>
+      <tr><td>Maximum height</td><td>about 1.44 log₂ n</td><td>at most 2 log₂ n</td></tr>
+      <tr><td>Search</td><td>Faster (shorter tree)</td><td>Slightly slower</td></tr>
+      <tr><td>Insert and delete</td><td>More rotations</td><td>Fewer rotations (recolouring)</td></tr>
+      <tr><td>Best for</td><td>Lookup-heavy work: dictionaries, indexes</td><td>Update-heavy work: C++ map, Java TreeMap</td></tr>
+    </table>
+  </div>
+</section>
+<footer>Advanced Data Structures PBL · Timings come from your browser and vary between runs.</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
